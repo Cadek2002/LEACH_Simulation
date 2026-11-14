@@ -3,6 +3,7 @@ import IDE.*
 
 function [history, packets_received] = run_CRPIDE(net, ide, num_rounds, IDE_Interval)
 
+
 packets_received = zeros([num_rounds, 1]);
 history = cell(1, num_rounds);
 ide.run(net, 200, 50, 20)
@@ -59,6 +60,17 @@ end
 
 end
 
+function [net, ide] = initialize_protocol(base_net, CRPIDE_PARAM_STRUCT)
+    net = base_net.copy();
+    ide = IDE(CRPIDE_PARAM_STRUCT);
+
+end
+
+function [history, packets_received] = run_simulation(base_net, CRPIDE_PARAM_STRUCT, num_rounds, IDE_Interval)
+    [net, ide] = initialize_protocol(base_net, CRPIDE_PARAM_STRUCT);
+    [history, packets_received] = run_CRPIDE(net, ide, num_rounds, IDE_Interval);
+end
+
 %womp womp
 clear; clc; close all;
 
@@ -78,38 +90,38 @@ net.Sensor_Range = 80; % Sensor range, default to max
 num_rounds = 1500;
 
 % Topo func (currently a random rectangle with BS at center
+
 net.generate_wsn_topology();
 
-CRP_ide = IDE();
-CRP_ide.maxRounds = num_rounds;
-CRP_ide.delta = 0;
-CRP_ide.epsilon = 0;
-CRPIDE_net = net.copy();
-
-[CRPIDE_history, CRPIDE_packets_received] = run_CRPIDE(CRPIDE_net, CRP_ide, num_rounds, -1);
 
 
-CRPIDE_Enhanced_ide = IDE();
-CRPIDE_Enhanced_ide.maxRounds = num_rounds;
-CRPIDE_Enhanced_ide.alpha = .18;
-CRPIDE_Enhanced_ide.beta = .18;
-CRPIDE_Enhanced_ide.gamma = .29;
-CRPIDE_Enhanced_ide.delta = .15;
-CRPIDE_Enhanced_ide.epsilon = .1;
+simulations = {
+    struct('name', 'CRPIDE', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 0, 'epsilon', 0), 'ide_Interval', -1);
+    struct('name', 'CRPIDE_MH_1_2', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', .5, 'epsilon', 0), 'ide_Interval', -1);
+    struct('name', 'CRPIDE_MH_1', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 1, 'epsilon', 0), 'ide_Interval', -1);
+    struct('name', 'CRPIDE_MH_2', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 2, 'epsilon', 0), 'ide_Interval', -1);
+    struct('name', 'CRPIDE_MH_3', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 3, 'epsilon', 0), 'ide_Interval', -1);
+    struct('name', 'CRPIDE_MH_4', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 4, 'epsilon', 0), 'ide_Interval', -1);
+    struct('name', 'CRPIDE_MH_10', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 10, 'epsilon', 0), 'ide_Interval', -1)
+};
 
-CRPIDE_Enhanced_net = net.copy();
+results = repmat(struct('name', "", 'history', [], 'packets', []), numel(simulations), 1);
 
-
-[CRPIDE_Enhanced_history, CRPIDE_Enhanced_packets_received] = run_CRPIDE(CRPIDE_Enhanced_net, CRPIDE_Enhanced_ide, num_rounds, 50);
-
-
+for i = 1:numel(simulations)
+    [results(i).history, results(i).packets] = run_simulation(net, simulations{i}.IDE_Params, num_rounds, simulations{i}.ide_Interval);
+    results(i).name = simulations{i}.name;
+end
 
 %net.Copy()
-net.visualize_WSN_history(CRPIDE_Enhanced_history)
+%net.visualize_WSN_history(CRPIDE_Enhanced_history)
 
 % Metrics after the complete LEACH simulation
-leachMetrics = collect_wsn_metrics({CRPIDE_history, CRPIDE_Enhanced_history}, {CRPIDE_packets_received, CRPIDE_Enhanced_packets_received}, {'CRPIDE', 'CRPIDE Enhanced'});
-export_wsn_metrics(leachMetrics, 'CRPIDE_metrics.csv');
-plot_wsn_metrics(leachMetrics);
-fprintf('FND: %g, HND: %g, LND: %g (NaN = not reached)\n', ...
-    leachMetrics.FND, leachMetrics.HND, leachMetrics.LND);
+
+visualize_WSN_history(results(1).history)
+visualize_WSN_history(results(3).history)
+
+result_metrics = collect_wsn_metrics({results.history}, {results.packets}, {results.name});
+export_wsn_metrics(result_metrics, 'Multihop_Factor_Weight_Testing.csv');
+plot_wsn_metrics(result_metrics);
+% fprintf('FND: %g, HND: %g, LND: %g (NaN = not reached)\n', ...
+%     leachMetrics.FND, leachMetrics.HND, leachMetrics.LND);

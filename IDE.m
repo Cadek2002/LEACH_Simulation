@@ -6,7 +6,8 @@ classdef IDE < handle
         gamma double {mustBePositive} = .324;
         delta double {mustBeNonnegative} = .09;
         epsilon double {mustBeNonnegative} = .10;
-        maxRounds double {mustBePositive} = 2;
+        maxRounds double {mustBePositive} = 100;
+        grid_range_scaler = .5;
         mu double {mustBePositive} = .5;
         a double {mustBePositive} = .5;
         b double {mustBePositive} = .2;
@@ -23,12 +24,54 @@ classdef IDE < handle
         D;
         top_member;
         top_member_vector;
+
     end
     
     
     methods
 
-        
+        function self = IDE(params)
+            if nargin == 0 || isempty(params)
+                return;
+            end
+
+            if ~isstruct(params)
+                error('IDE:InvalidInput', 'Constructor input must be a struct.');
+            end
+
+            propNames = properties(self);
+
+            for k = 1:numel(propNames)
+                name = propNames{k};
+                if isfield(params, name)
+                    self.(name) = params.(name);
+                end
+            end
+
+
+
+            extraFields = setdiff(fieldnames(params), propNames);
+            if ~isempty(extraFields)
+                error('IDE:UnknownParameter', ...
+                    'Unknown parameter(s): %s', strjoin(extraFields, ', '));
+            end
+        end
+
+        function self = normalizeWeights(self)
+            weights = [self.alpha, self.beta, self.gamma, self.delta, self.epsilon];
+
+            if any(~isfinite(weights)) || sum(weights) <= 0
+                error('IDE:InvalidWeights', 'alpha through epsilon must sum to a positive value.');
+            end
+
+            weights = weights ./ sum(weights);
+
+            self.alpha = weights(1);
+            self.beta = weights(2);
+            self.gamma = weights(3);
+            self.delta = weights(4);
+            self.epsilon = weights(5);
+        end
 
         function initialize_population(self, N, Q)
             % Define J using the pop and Q (any odd number)
@@ -113,7 +156,7 @@ classdef IDE < handle
         
         function score = CRPIDE_fitness(self, row)
             VCH = 0;
-            grid_range = self.context.Sensor_Range * .5;
+            grid_range = self.context.Sensor_Range * self.grid_range_scaler;
        
             %define vector of 0s of length equal to the number of nodes
             
