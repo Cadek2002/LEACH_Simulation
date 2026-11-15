@@ -96,14 +96,26 @@ net.generate_wsn_topology();
 
 
 simulations = {
-    struct('name', 'CRPIDE', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 0, 'epsilon', 0), 'ide_Interval', -1);
-    struct('name', 'CRPIDE_MH_1_2', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', .5, 'epsilon', 0), 'ide_Interval', -1);
-    struct('name', 'CRPIDE_MH_1', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 1, 'epsilon', 0), 'ide_Interval', -1);
-    struct('name', 'CRPIDE_MH_2', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 2, 'epsilon', 0), 'ide_Interval', -1);
-    struct('name', 'CRPIDE_MH_3', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 3, 'epsilon', 0), 'ide_Interval', -1);
-    struct('name', 'CRPIDE_MH_4', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 4, 'epsilon', 0), 'ide_Interval', -1);
-    struct('name', 'CRPIDE_MH_10', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 10, 'epsilon', 0), 'ide_Interval', -1)
+    struct('name', 'CRPIDE', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 0, 'epsilon', 0, 'grid_range_scaler', .5), 'ide_Interval', -1);
+    % struct('name', 'CRPIDE MH 1_2', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', .5, 'epsilon', 0), 'ide_Interval', -1);
+    % struct('name', 'CRPIDE MH 1', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 1, 'epsilon', 0), 'ide_Interval', -1);
+    % struct('name', 'CRPIDE MH 2', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 2, 'epsilon', 0), 'ide_Interval', -1);
+    % struct('name', 'CRPIDE MH 2_5', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 2.5, 'epsilon', 0), 'ide_Interval', -1);
+    % struct('name', 'CRPIDE MH 3', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 3, 'epsilon', 0), 'ide_Interval', -1);
+    % struct('name', 'CRPIDE MH 4', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'delta', 4, 'epsilon', 0), 'ide_Interval', -1);
+
+    struct('name', 'CRPIDE DYN 1_2', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'epsilon', .5, 'delta', 0), 'ide_Interval',  100);
+    struct('name', 'CRPIDE DYN 1', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'epsilon', 1, 'delta', 0), 'ide_Interval', 100);
+    struct('name', 'CRPIDE DYN 2_5', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'epsilon', 2.5, 'delta', 0), 'ide_Interval', 100);
+    struct('name', 'CRPIDE DYN 3', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'epsilon', 3, 'delta', 0), 'ide_Interval', 100);
+    struct('name', 'CRPIDE DYN 4', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'epsilon', 4, 'delta', 0), 'ide_Interval', 100);
+
+    struct('name', 'CRPIDE Combo 4', 'wsn_net', net, 'IDE_Params', struct('alpha', 2, 'beta', 2, 'gamma', 3, 'epsilon', 4, 'delta', 2), 'ide_Interval', 100);
+
 };
+
+
+
 
 results = repmat(struct('name', "", 'history', [], 'packets', []), numel(simulations), 1);
 
@@ -117,8 +129,8 @@ end
 
 % Metrics after the complete LEACH simulation
 
-visualize_WSN_history(results(1).history)
-visualize_WSN_history(results(3).history)
+simulations{1}.wsn_net.visualize_WSN_history(results(1).history)
+simulations{2}.wsn_net.visualize_WSN_history(results(2).history)
 
 result_metrics = collect_wsn_metrics({results.history}, {results.packets}, {results.name});
 export_wsn_metrics(result_metrics, 'Multihop_Factor_Weight_Testing.csv');

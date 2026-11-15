@@ -1,6 +1,6 @@
 function penalty = residualEnergyFactor(VCH_positions, nodes, E_init, mu)
 
-    numVCH = size(VCH_positions, 1);
+    numVCH = length(VCH_positions);
     numNodes = numel(nodes);
 
     selectedNodes = [];
@@ -15,10 +15,17 @@ function penalty = residualEnergyFactor(VCH_positions, nodes, E_init, mu)
             [nodes.y] - VCH_positions(i, 2));
 
 
-        denom = max(distances) / max(min(distances), eps);
-
-        if denom == 0
+        
+        
+        dAlive = distances(aliveNodes);
+        
+        if isempty(dAlive)
             denom = 1;
+        else
+            denom = max(dAlive) - min(dAlive);
+            if denom == 0
+                denom = 1;
+            end
         end
 
         priorities = mu * ((max(distances) - distances) / denom) ...

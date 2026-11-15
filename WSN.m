@@ -382,10 +382,15 @@ classdef WSN < matlab.mixin.Copyable
                     [self.nodes.y] - ide.top_member.y(i));
 
                 % Calculate priorities
-                denom = max(distances) / max(min(distances), eps);
-
-                if denom == 0
+                dAlive = distances(aliveNodes);
+                
+                if isempty(dAlive)
                     denom = 1;
+                else
+                    denom = max(dAlive) - min(dAlive);
+                    if denom == 0
+                        denom = 1;
+                    end
                 end
 
                 priorities = ide.mu * ((max(distances) - distances) / denom) ...
@@ -559,9 +564,11 @@ classdef WSN < matlab.mixin.Copyable
             bytes_received = 0;
             memberCounts = ones(length(self.ch_indices), 1);
             for nodeIdx = 1:self.N
-                chIdx = self.ch_indices == self.nodes(nodeIdx).cluster_head_id;
-                if chIdx > 0
-                    memberCounts(chIdx) = memberCounts(chIdx) + 1;
+                if self.nodes(nodeIdx).E > 0 && strcmp(self.nodes(nodeIdx).role, 'MEMBER')
+                    k = find(self.ch_indices == self.nodes(nodeIdx).cluster_head_id, 1);
+                    if ~isempty(k)
+                        memberCounts(k) = memberCounts(k) + 1;
+                    end
                 end
             end
             % Execute each planned transmission and update node energies
@@ -594,7 +601,7 @@ classdef WSN < matlab.mixin.Copyable
                 if rxIdx > 0
                     self.nodes(rxIdx) = rxNode;
                 else
-                    if self.nodes(txIdx).E <= 0
+                    if self.nodes(txIdx).E < 0
                         bytes_received = bytes_received + ch_data(txChIdx);
                     end
                 end
@@ -605,8 +612,9 @@ classdef WSN < matlab.mixin.Copyable
             end
         end
 
-        function execute_member_assignment(self)
+        function bytes_received = execute_member_assignment(self)
             %Member Nodes send data to cluster heads
+            bytes_received = 0;
             for i = 1:self.N
                 if strcmp(self.nodes(i).role, 'MEMBER') && self.nodes(i).E > 0
                     ch_idx = self.nodes(i).cluster_head_id;
@@ -615,6 +623,7 @@ classdef WSN < matlab.mixin.Copyable
                     tx = self.nodes(i);
                     if ch_idx ~= -1
                         rx = self.nodes(ch_idx);
+
                     else
                         rx = self.BS;
                     end
@@ -626,6 +635,10 @@ classdef WSN < matlab.mixin.Copyable
                     self.nodes(i).E = tx_updated.E;
                     if ch_idx ~= -1
                         self.nodes(ch_idx).E = rx_updated.E;
+                    else
+                        if self.nodes(i).E < 0
+                            bytes_received = bytes_received + 1;
+                        end
                     end
                 end
             end

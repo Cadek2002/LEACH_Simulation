@@ -1,9 +1,9 @@
 
-function penalty = multiHopCandidacy(VCH_positions, BS, cutoffAngle)
+function penalty = multiHopCandidacy(VCH_positions, context)
 
-    if nargin < 3
-        cutoffAngle = pi/4;
-    end
+    cutoffAngle = pi/4;
+    BS = context.BS;
+    range = context.Sensor_Range;
 
     numVCH = size(VCH_positions, 1);
 
@@ -53,7 +53,7 @@ function penalty = multiHopCandidacy(VCH_positions, BS, cutoffAngle)
             j = candidates(k);
 
             % Vector from current VCH to relay
-            v1 = VCH_positions(j, :) - VCH_positions(i, :);
+            v1 = bsPosition - VCH_positions(i, :);
 
             % Vector from relay to base station
             v2 = bsPosition - VCH_positions(j, :);
@@ -90,7 +90,7 @@ function penalty = multiHopCandidacy(VCH_positions, BS, cutoffAngle)
         [minDistance, ~] = min(bsDistances);
         closestVCHs = find(abs(bsDistances - minDistance) < 1e-9);
 
-        if numel(closestVCHs) == 1 && i == closestVCHs(1)
+        if isscalar(closestVCHs) && i == closestVCHs(1)
             continue;
         end
 
