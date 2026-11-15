@@ -2,19 +2,20 @@ classdef WSN < matlab.mixin.Copyable
     properties
         %% WSN Network Setup
         N = 100;                 % Total nodes
-        field_width = 200;             % Field width (meters)
-        field_height = 200;            % Field height (meters)
+        field_width = 400;             % Field width (meters)
+        field_height = 400;            % Field height (meters)
         E_init = 0.5;          % Initial energy (Joules)
         k_data = 1500;        % Data packet size (bits)
         E_DA = 5e-9;             % Data Aggregation Energy (5 nJ/bit/signal)
         P = .05;                 % Desired portion of CHs
         Round = 1;               % Current Round
-        Sensor_Range = 87; % Sensor range, default to max
+        Sensor_Range = 100; % Sensor range, default to max
         ch_indices;
         nodes;
         BS struct = struct();
         initial_energy double = 0.5;
         transmission_plan;
+        VCH_Ratio = .1;
     end
 
     methods

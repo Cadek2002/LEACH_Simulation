@@ -66,6 +66,7 @@ function penalty = multiHopCandidacy(VCH_positions, context)
                 cosTheta = max(-1, min(1, cosTheta));
                 angleScores{i}(k) = acos(cosTheta);
             end
+
             % Compare two hop distances
             distanceToRelay = norm(v1);
             distanceRelayToBS = norm(v2);
@@ -99,22 +100,15 @@ function penalty = multiHopCandidacy(VCH_positions, context)
             totalPenalty = totalPenalty + 1;
             continue;
         end
-
-        % Find relays that satisfy angle requirement
-        validAngles = angleScores{i} <= cutoffAngle;
-        if any(validAngles)
-            % Calculate a combined angle and distance penalty.
-            combinedScores = 0.5 * (angleScores{i}(validAngles) / cutoffAngle) ...
-                        + 0.5 * distanceScores{i}(validAngles);
-
-            % Choose relay with lowest combined penalty
-            bestScore = min(combinedScores);
-
-            totalPenalty = totalPenalty + bestScore;
-        else
-            % Penalize VCHs without suitable relay
-            totalPenalty = totalPenalty + 1;
-        end
+        
+        % Smooth angle penalty (tapers to 1 at the cutoff)
+        t = min(angleScores{i} / cutoffAngle, 1);
+        anglePenalty = 0.5 * (1 - cos(pi * t));
+        
+        % Combine with distance penalty; no hard validity filter needed
+        combinedScores = 0.5 * anglePenalty + 0.5 * distanceScores{i};
+        
+        totalPenalty = totalPenalty + min(combinedScores);
     end
 
     % Normalize penalty between 0 and 1
