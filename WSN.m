@@ -602,7 +602,7 @@ classdef WSN < matlab.mixin.Copyable
                 if rxIdx > 0
                     self.nodes(rxIdx) = rxNode;
                 else
-                    if self.nodes(txIdx).E < 0
+                    if self.nodes(txIdx).E > 0
                         bytes_received = bytes_received + ch_data(txChIdx);
                     end
                 end
@@ -637,8 +637,8 @@ classdef WSN < matlab.mixin.Copyable
                     if ch_idx ~= -1
                         self.nodes(ch_idx).E = rx_updated.E;
                     else
-                        if self.nodes(i).E < 0
-                            bytes_received = bytes_received + 1;
+                        if self.nodes(i).E > 0
+                            bytes_received = bytes_received + self.k_data;
                         end
                     end
                 end
