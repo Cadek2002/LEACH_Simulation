@@ -4,7 +4,7 @@ MATLAB simulation for comparing clustering and routing algorithms in Wireless Se
 
 ## Overview
 
-`LEACH_Simulation` provides reproducible simulations for evaluating WSN clustering and routing protocols across network rounds and energy models.
+This repository houses the code used to simulate and evaluate WSN clustering and routing protocols .
 
 * **MATLAB Version:** MATLAB R2026a
 * **Dependencies:** Standard MATLAB library only, no external toolboxes or third-party downloads required.
