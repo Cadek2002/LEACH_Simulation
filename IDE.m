@@ -25,6 +25,14 @@ classdef IDE < handle
         top_member;
         top_member_vector;
 
+        % Cached grid coordinates for fitness evaluation
+        grid_x0;
+        grid_y0;
+        grid_x1;
+        grid_y1;
+
+        base_distance_sum;
+
     end
     
     
@@ -162,8 +170,8 @@ classdef IDE < handle
             
             covered = zeros(1, self.context.N);
         
-            x_edges = linspace(0, self.context.field_width, self.m + 1);
-            y_edges = linspace(0, self.context.field_height, self.m + 1);
+            %x_edges = linspace(0, self.context.field_width, self.m + 1);
+            %y_edges = linspace(0, self.context.field_height, self.m + 1);
         
             gridCovered = false(self.m, self.m);
 
@@ -173,8 +181,12 @@ classdef IDE < handle
                 VCH = VCH + hypot(virtual_x - self.context.BS.x, virtual_y - self.context.BS.y);
         
                 
-                [x0, y0] = ndgrid(x_edges(1:end-1), y_edges(1:end-1));
-                [x1, y1] = ndgrid(x_edges(2:end), y_edges(2:end));
+                %[x0, y0] = ndgrid(x_edges(1:end-1), y_edges(1:end-1));
+                %[x1, y1] = ndgrid(x_edges(2:end), y_edges(2:end));
+                x0 = self.grid_x0;
+                y0 = self.grid_y0;
+                x1 = self.grid_x1;
+                y1 = self.grid_y1;
 
                 
         
@@ -199,12 +211,7 @@ classdef IDE < handle
                 end 
             end     
         
-            denom = 0;
-        
-            for j = 1:length(self.context.nodes)
-                node = self.context.nodes(j);
-                denom = denom + hypot(node.x - self.context.BS.x, node.y - self.context.BS.y);
-            end 
+            denom = self.base_distance_sum;
         
             VCH = VCH / denom;
             % Calculate multihop factor
@@ -307,6 +314,20 @@ classdef IDE < handle
         function run(self, context, numIterations, populationSize, decisionVars)
             self.context = context;
             self.D = decisionVars;
+            % Precompute total distance from sensor nodes to base station
+            self.base_distance_sum = 0;
+
+            for j = 1:length(self.context.nodes)
+                node = self.context.nodes(j);
+                self.base_distance_sum = self.base_distance_sum + ...
+                    hypot(node.x - self.context.BS.x, node.y - self.context.BS.y);
+            end
+            % Precompute grid coordinates once for faster fitness evaluation
+            x_edges = linspace(0, self.context.field_width, self.m + 1);
+            y_edges = linspace(0, self.context.field_height, self.m + 1);
+
+            [self.grid_x0, self.grid_y0] = ndgrid(x_edges(1:end-1), y_edges(1:end-1));
+            [self.grid_x1, self.grid_y1] = ndgrid(x_edges(2:end), y_edges(2:end));
             %TODO: This makes IDE behavior dependant on WSN, should make
             %this an input instead of calculated
             self.x_L = repmat([0, 0], 1, self.D);
